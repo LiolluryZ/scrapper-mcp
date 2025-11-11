@@ -45,6 +45,34 @@ def scrape(website_url: str) -> str:
 
     return text
 
+@mcp.tool
+def check_images_accessibility(image_urls: list[str]) -> dict[str, bool]:
+    """
+    Vérifie si chaque image d'une liste est accessible sur Internet.
+    Retourne un dictionnaire {url: True/False}.
+    """
+    results = {}
+
+    for url in image_urls:
+        if not url.lower().startswith(("http://", "https://")):
+            results[url] = False
+            continue
+
+        try:
+            # HEAD d'abord, plus rapide
+            response = requests.head(url, headers=HEADERS, timeout=5, allow_redirects=True)
+            if response.status_code >= 400 or "image" not in response.headers.get("Content-Type", ""):
+                # fallback GET si nécessaire
+                response = requests.get(url, headers=HEADERS, stream=True, timeout=5)
+        except Exception:
+            results[url] = False
+            continue
+
+        content_type = response.headers.get("Content-Type", "")
+        ok = response.status_code == 200 and content_type.startswith("image/")
+        results[url] = ok
+    return results
+
 if __name__ == "__main__":
     starlette_app = mcp.streamable_http_app()
 
