@@ -101,7 +101,7 @@ def check_images_accessibility(image_urls: list[str]) -> dict[str, bool]:
     return results
 
 if __name__ == "__main__":
-    starlette_app = mcp.streamable_http_app()
+    starlette_app = mcp.http_app()
 
     starlette_app.add_middleware(
         CORSMiddleware,
