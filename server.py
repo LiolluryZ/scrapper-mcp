@@ -8,9 +8,10 @@ from starlette.middleware.cors import CORSMiddleware
 import inspect
 from typing import Any, Dict
 from fastmcp.tools.tool import FunctionTool
+import logging
+log = logging.getLogger("scrapper_mcp")
 
 _original_run = FunctionTool.run
-
 
 async def _run_with_arg_sanitizer(self: FunctionTool, arguments: Dict[str, Any]) -> Any:  # type: ignore[override]
     """Sanitize tool arguments before invoking FastMCP's validator."""
